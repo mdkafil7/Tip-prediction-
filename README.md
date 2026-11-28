@@ -53,4 +53,4 @@ step by step explanation:
  curl -X GET http://127.0.0.1:5000/train
  To trigger predict
  curl -X POST -H "Content-Type: application/json" -d '{"total_bill": 20.0, "sex": "Female", "smoker": "No", "day": "Sun", "time": "Dinner", "size": 2}' http://127.0.0.1:5000/predict
-# curl -X POST -H "Content-Type: application/json" -d "{\"total_bill\": 20.0, \"sex\": \"Female\", \"smoker\": \"No\", \"day\": \"Sun\", \"time\": \"Dinner\", \"size\": 2}" http://127.0.0.1:5000/predict
+
