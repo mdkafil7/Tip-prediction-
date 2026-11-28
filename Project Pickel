@@ -1,22 +1,4 @@
-{
-  "nbformat": 4,
-  "nbformat_minor": 0,
-  "metadata": {
-    "colab": {
-      "provenance": []
-    },
-    "kernelspec": {
-      "name": "python3",
-      "display_name": "Python 3"
-    },
-    "language_info": {
-      "name": "python"
-    }
-  },
-  "cells": [
-    {
-      "cell_type": "code",
-      "source": [
+
         "import pandas as pd\n",
         "import seaborn as sns\n",
         "from sklearn.model_selection import train_test_split\n",
@@ -27,68 +9,66 @@
         "import pickle\n",
         "from flask import Flask, request, jsonify\n",
         "\n",
-        "# --- 1. Data Loading and Preprocessing --- #\n",
+       
         "print(\"Step 1: Loading and Preprocessing Data...\")\n",
         "\n",
-        "# Load the tips dataset\n",
+    
         "tips = sns.load_dataset('tips')\n",
         "\n",
-        "# For logistic regression, target column is a derived column as mentioned below:\n",
-        "# Let's create one: 'large_tip' (True if tip is > $3, False otherwise)\n",
+  
         "\n",
         "tips['large_tip'] = (tips['tip'] > 3).astype(int)\n",
         "\n",
-        "# Define features (X) and target (y)\n",
+
         "X = tips.drop(['tip', 'large_tip'], axis=1)\n",
         "y = tips['large_tip']\n",
         "\n",
-        "# Identify categorical and numerical features\n",
+      
         "categorical_features = X.select_dtypes(include=['object', 'category']).columns\n",
         "numerical_features = X.select_dtypes(include=['int64', 'float64']).columns\n",
         "\n",
-        "# Create a preprocessing pipeline for categorical and numerical features\n",
-        "# One-hot encode categorical features, pass through numerical features\n",
+      
         "preprocessor = ColumnTransformer(\n",
         "    transformers=[\n",
         "        ('num', 'passthrough', numerical_features),\n",
         "        ('cat', OneHotEncoder(handle_unknown='ignore'), categorical_features)\n",
         "    ])\n",
         "\n",
-        "# Create the full pipeline: preprocessing + Logistic Regression\n",
+        
         "model_pipeline = Pipeline(steps=[('preprocessor', preprocessor),\n",
         "                               ('classifier', LogisticRegression(solver='liblinear', random_state=42))])\n",
         "\n",
-        "# Split data into training and testing sets\n",
+       
         "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
         "\n",
         "print(\"Data preprocessing completed.\")\n",
         "\n",
-        "# --- 2. Model Training and Pickling --- #\n",
+     
         "print(\"\\nStep 2: Training Model and Saving with Pickle...\")\n",
         "\n",
-        "# Train the model\n",
+       
         "model_pipeline.fit(X_train, y_train)\n",
         "\n",
-        "# Evaluate the model\n",
+       
         "train_accuracy = model_pipeline.score(X_train, y_train)\n",
         "test_accuracy = model_pipeline.score(X_test, y_test)\n",
         "print(f\"Model training complete. Training Accuracy: {train_accuracy:.4f}, Test Accuracy: {test_accuracy:.4f}\")\n",
         "\n",
-        "# Define the filename for the pickled model\n",
+       
         "model_filename = 'logistic_regression_tips_model.pkl'\n",
         "\n",
-        "# Save the trained model using pickle\n",
+       
         "with open(model_filename, 'wb') as file:\n",
         "    pickle.dump(model_pipeline, file)\n",
         "\n",
         "print(f\"Model successfully saved to {model_filename}\")\n",
         "\n",
-        "# --- 3. Flask Application Setup --- #\n",
+     
         "print(\"\\nStep 3: Setting up Flask Application...\")\n",
         "\n",
         "app = Flask(__name__)\n",
         "\n",
-        "# --- Flask API for Training (re-trains and saves the model) --- #\n",
+        \n",
         "@app.route('/train', methods=['GET'])\n",
         "def train_model():\n",
         "    try:\n",
@@ -103,7 +83,6 @@
         "    except Exception as e:\n",
         "        return jsonify({\"error\": str(e)}), 500\n",
         "\n",
-        "# --- Flask API for Prediction (loads and uses the pickled model) --- #\n",
         "@app.route('/predict', methods=['POST'])\n",
         "def predict():\n",
         "    try:\n",
@@ -111,12 +90,8 @@
         "        with open(model_filename, 'rb') as file:\n",
         "            loaded_model = pickle.load(file)\n",
         "\n",
-        "        # Get JSON data from the request\n",
-        "        # sample data - {\"total_bill\": 20.0, \"sex\": \"Female\", \"smoker\": \"No\", \"day\": \"Sun\", \"time\": \"Dinner\", \"size\": 2}\n",
         "        data = request.get_json(force=True)\n",
         "\n",
-        "        # Convert input data to a DataFrame\n",
-        "        # Ensure the column order and names match the training data\n",
         "        input_df = pd.DataFrame([data])\n",
         "\n",
         "        # Make prediction\n",
@@ -138,48 +113,5 @@
         "# --- Run Flask App --- #\n",
         "app.run(port=5000)\n",
         "\n",
-        "# To trigger re-train:\n",
-        "# curl -X GET http://127.0.0.1:5000/train\n",
-        "\n",
-        "# To trigger predict\n",
-        "# curl -X POST -H \"Content-Type: application/json\" -d '{\"total_bill\": 20.0, \"sex\": \"Female\", \"smoker\": \"No\", \"day\": \"Sun\", \"time\": \"Dinner\", \"size\": 2}' http://127.0.0.1:5000/predict\n",
-        "# curl -X POST -H \"Content-Type: application/json\" -d \"{\\\"total_bill\\\": 20.0, \\\"sex\\\": \\\"Female\\\", \\\"smoker\\\": \\\"No\\\", \\\"day\\\": \\\"Sun\\\", \\\"time\\\": \\\"Dinner\\\", \\\"size\\\": 2}\" http://127.0.0.1:5000/predict"
-      ],
-      "metadata": {
-        "colab": {
-          "base_uri": "https://localhost:8080/"
-        },
-        "id": "uyaSHa_kW1jh",
-        "outputId": "f104df22-647b-416e-e157-5498c85ca79c"
-      },
-      "execution_count": 14,
-      "outputs": [
-        {
-          "output_type": "stream",
-          "name": "stdout",
-          "text": [
-            "Step 1: Loading and Preprocessing Data...\n",
-            "Data preprocessing completed.\n",
-            "\n",
-            "Step 2: Training Model and Saving with Pickle...\n",
-            "Model training complete. Training Accuracy: 0.7385, Test Accuracy: 0.7551\n",
-            "Model successfully saved to logistic_regression_tips_model.pkl\n",
-            "\n",
-            "Step 3: Setting up Flask Application...\n",
-            " * Serving Flask app '__main__'\n",
-            " * Debug mode: off\n"
-          ]
-        },
-        {
-          "output_type": "stream",
-          "name": "stderr",
-          "text": [
-            "INFO:werkzeug:\u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m\n",
-            " * Running on http://127.0.0.1:5000\n",
-            "INFO:werkzeug:\u001b[33mPress CTRL+C to quit\u001b[0m\n"
-          ]
-        }
-      ]
-    }
   ]
 }
