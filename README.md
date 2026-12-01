@@ -44,13 +44,14 @@ step by step explanation:
  --- Flask API for Prediction (loads and uses the pickled model) --- #
  Load the pre-trained model
  Get JSON data from the request
- sample data - {"total_bill": 20.0, "sex": "Female", "smoker": "No", "day": "Sun", "time": "Dinner", "size": 2}
  Convert input data to a DataFrame
  Ensure the column order and names match the training data
  Make prediction
- --- Run Flask App --- #
- To trigger re-train:
- curl -X GET http://127.0.0.1:5000/train
- To trigger predict
- curl -X POST -H "Content-Type: application/json" -d '{"total_bill": 20.0, "sex": "Female", "smoker": "No", "day": "Sun", "time": "Dinner", "size": 2}' http://127.0.0.1:5000/predict
+
+I used jupyter notbook for this and then runned the code after checking all the things 
+then we can get and url and we goes to postman to check wether the prediction is correct or not 
+posted the url and then provided the prediction dqata inside the body and used json as body type
+sample data - {"total_bill": 20.0, "sex": "Female", "smoker": "No", "day": "Sun", "time": "Dinner", "size": 2}
+we got an output one means the prediction is correct and this lady will give tip .
+
 
